@@ -35,3 +35,31 @@ A concurrent ticket-booking backend built with **FastAPI**, **PostgreSQL**, and 
    ```bash
    git clone [https://github.com/hash-map4104/seatlock.git](https://github.com/hash-map4104/seatlock.git)
    cd seatlock
+   ```
+
+2. **Create a `.env` file**
+   ```env
+   APP_NAME=SeatLock API
+   DATABASE_URL=postgresql+asyncpg://admin:secretpassword@localhost:5433/seatlock
+   REDIS_URL=redis://localhost:6379/0
+   SECRET_KEY=your-secret-key
+   ```
+
+3. **Start PostgreSQL and Redis**
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Install dependencies & run migrations**
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   alembic upgrade head
+   ```
+
+5. **Start the server**
+   ```bash
+   uvicorn app.main:app --reload --reload-dir app
+   ```
+   Interactive API docs will be available at `http://127.0.0.1:8000/docs`.
