@@ -5,7 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import get_current_user
 from app.db.redis import redis_client
 from app.db.session import get_db
-from app.models.booking import Booking, Seat
+from app.models.booking import Booking, Seat, Event
+
 
 router = APIRouter(tags=["Bookings"])
 
@@ -140,3 +141,30 @@ async def cancel_booking(
         "booking_id": booking_id,
         "seat_id": seat_id,
     }
+
+@router.get("/bookings/me")
+async def list_my_bookings(
+    current_user: str = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Booking, Seat, Event)
+        .join(Seat, Booking.seat_id == Seat.id)
+        .join(Event, Seat.event_id == Event.id)
+        .where(Booking.user_email == current_user)
+        .order_by(Booking.id.desc())
+    )
+    rows = result.all()
+
+    return [
+        {
+            "booking_id": booking.id,
+            "seat_id": seat.id,
+            "seat_number": seat.seat_number,
+            "event_id": event.id,
+            "event_name": event.name,
+            "venue": event.venue,
+            "event_date": event.event_date,
+        }
+        for booking, seat, event in rows
+    ]

@@ -23,5 +23,7 @@ class SeatResponse(BaseModel):
     event_id: int
     seat_number: str
     status: str
+    locked_by: str | None = None
+    lock_ttl: int | None = None
 
     model_config = {"from_attributes": True}

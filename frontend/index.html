@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeatLock — Concurrent Ticket Booking</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>SeatLock</h1>
+      <span class="badge">Redis + PostgreSQL</span>
+    </div>
+    <div id="user-bar" class="user-bar"></div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="layout">
+    <!-- Left Sidebar: Auth / My Bookings + Events -->
+    <aside class="sidebar">
+      <!-- Auth Card (shown when logged out) -->
+      <section id="auth-card" class="card">
+        <h2>Account</h2>
+        <form id="auth-form">
+          <input type="email" id="auth-email" placeholder="Email (e.g. alice@example.com)" required />
+          <input type="password" id="auth-password" placeholder="Password" required />
+          <div class="btn-row">
+            <button type="submit" data-action="login" class="btn primary">Login</button>
+            <button type="submit" data-action="register" class="btn secondary">Register</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- My Bookings Card (shown when logged in) -->
+      <section id="bookings-card" class="card hidden">
+        <div class="card-header">
+          <h2>My Bookings</h2>
+          <button id="refresh-bookings-btn" class="btn-link">Refresh</button>
+        </div>
+        <div id="bookings-list" class="list"></div>
+      </section>
+
+      <!-- Events Card -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Events</h2>
+          <button id="toggle-create-btn" class="btn-link">+ New Event</button>
+        </div>
+
+        <form id="create-event-form" class="subform hidden">
+          <input type="text" id="event-name" placeholder="Event Name (e.g. Coldplay Live)" required />
+          <input type="text" id="event-venue" placeholder="Venue (e.g. DY Patil Stadium)" required />
+          <input type="datetime-local" id="event-date" required />
+          <input type="number" id="event-seats" min="1" max="100" value="20" placeholder="Total Seats" required />
+          <button type="submit" class="btn primary full">Create Event</button>
+        </form>
+
+        <div id="events-list" class="list"></div>
+      </section>
+    </aside>
+
+    <!-- Main Panel: Interactive Seat Map -->
+    <section class="seat-panel card">
+      <div id="seat-empty" class="empty-state">
+        <h2>Select or create an event</h2>
+        <p>Pick an event from the left to view live seat availability and test Redis atomic locking.</p>
+      </div>
+
+      <div id="seat-view" class="hidden">
+        <div class="seat-header">
+          <div>
+            <h2 id="selected-event-name"></h2>
+            <p id="selected-event-meta" class="muted"></p>
+          </div>
+          <button id="refresh-seats-btn" class="btn secondary">Refresh Seats</button>
+        </div>
+
+        <div class="legend">
+          <span><i class="swatch available"></i> Available</span>
+          <span><i class="swatch locked-me"></i> Locked by You</span>
+          <span><i class="swatch locked-other"></i> Locked by Other</span>
+          <span><i class="swatch booked"></i> Booked</span>
+        </div>
+
+        <div class="stage">STAGE / SCREEN</div>
+        <div id="seat-grid" class="seat-grid"></div>
+
+        <!-- Selected Seat Action Bar -->
+        <div id="action-bar" class="action-bar hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
